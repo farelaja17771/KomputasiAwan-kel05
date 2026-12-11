@@ -1,7 +1,3 @@
-"""Campus Event Hub API - Tugas 11 (Komputasi Awan dan Terdistribusi).
-Data di memori (tanpa database), komunikasi HTTP/JSON. Frontend ikut disajikan dari folder ../frontend.
-Jalankan: uvicorn main:app --host 0.0.0.0 --port 8000   (Swagger: /api/docs)
-"""
 import hashlib, secrets, threading
 from datetime import datetime
 from pathlib import Path
