@@ -6,10 +6,13 @@ const CATS = ["Cloud Computing", "Artificial Intelligence", "Cybersecurity", "So
 const LBL = { OPEN: "OPEN", FULL: "KUOTA PENUH", DARURAT: "DARURAT: SISA", CONFIRMED: "Terkonfirmasi", CANCELLED: "Dibatalkan" };
 
 async function api(path, method = "GET", body) {          // semua komunikasi FE -> BE lewat HTTP
-  const res = await fetch(API_BASE + path, { method, body: body ? JSON.stringify(body) : undefined,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) } });
+  let res;
+  try {
+    res = await fetch(API_BASE + path, { method, body: body ? JSON.stringify(body) : undefined,
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) } });
+  } catch (e) { throw new Error("Back-end tidak dapat dihubungi. Periksa alamat API_BASE dan server back-end."); }
   const d = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(d.detail || "Terjadi kesalahan");
+  if (!res.ok) throw new Error(d.detail || `Permintaan gagal (HTTP ${res.status})`);
   return d;
 }
 const go = h => { location.hash = h; };
@@ -21,7 +24,7 @@ function loginView() {
   root.innerHTML = `<div class="auth"><div class="box"><div class="logo">CEH</div><h1 class="ct">Selamat datang kembali</h1><p class="ct mu" style="margin:4px 0 0">Masuk untuk mendaftar seminar kampus</p>
   <label>Email kampus</label><input id="em" placeholder="nama@student.ac.id"><label>Kata sandi</label><input id="pw" type="password" placeholder="Masukkan kata sandi">
   <button class="btn" id="go" style="margin-top:16px">Masuk</button><div id="m" class="hide"></div>
-  <p class="ct mu">Belum punya akun? <a href="#register">Daftar</a></p></div></div>`;
+  <p class="ct mu">Belum punya akun? <a href="#register">Daftar</a></p><p class="ct" style="margin:0"><a href="#tim">Tentang Tim</a></p></div></div>`;
   $("#go").onclick = async () => { try { const d = await api("/auth/login", "POST", { email: $("#em").value, password: $("#pw").value });
     token = d.token; user = d.user; localStorage.setItem("token", token); localStorage.setItem("user", JSON.stringify(user));
     go(user.role === "admin" ? "admin/ringkasan" : "dashboard"); } catch (e) { $("#m").classList.remove("hide"); msg("#m", e.message); } };
@@ -32,7 +35,7 @@ function registerView() {
   <div><label>Departemen</label><select id="dp"><option value="">Pilih departemen</option>${DEPTS.map(d => `<option>${d}</option>`).join("")}</select></div></div>
   <label>Email kampus</label><input id="em" placeholder="nama@student.ac.id"><label>Kata sandi</label><input id="pw" type="password" placeholder="Buat kata sandi">
   <label>Konfirmasi kata sandi</label><input id="pw2" type="password" placeholder="Ulangi kata sandi"><button class="btn" id="go" style="margin-top:16px">Daftar</button><div id="m" class="hide"></div>
-  <p class="ct mu">Sudah punya akun? <a href="#login">Masuk</a></p></div></div>`;
+  <p class="ct mu">Sudah punya akun? <a href="#login">Masuk</a></p><p class="ct" style="margin:0"><a href="#tim">Tentang Tim</a></p></div></div>`;
   $("#go").onclick = async () => { $("#m").classList.remove("hide"); try { await api("/auth/register", "POST", { name: $("#n").value, nim: $("#nim").value, department: $("#dp").value,
     email: $("#em").value, password: $("#pw").value, confirm_password: $("#pw2").value }); msg("#m", "Registrasi berhasil, silakan masuk", true); setTimeout(() => go("login"), 900);
   } catch (e) { msg("#m", e.message); } };
@@ -41,8 +44,8 @@ function registerView() {
 /* ---------- Shell ---------- */
 function shell(active, title, sub, html, extra = "") {
   const adm = user.role === "admin";
-  const nav = (adm ? [["admin/ringkasan", "Ringkasan"], ["admin/event", "Kelola Event"], ["admin/peserta", "Peserta"], ["admin/registrasi", "Registrasi"], ["admin/validasi", "Validasi Tiket"]]
-    : [["dashboard", "Dashboard"], ["katalog", "Katalog Event"], ["tiket", "Tiket Saya"], ["profil", "Profil"]]);
+  const nav = (adm ? [["admin/ringkasan", "Ringkasan"], ["admin/event", "Kelola Event"], ["admin/peserta", "Peserta"], ["admin/registrasi", "Registrasi"], ["admin/validasi", "Validasi Tiket"], ["tim", "Tentang Tim"]]
+    : [["dashboard", "Dashboard"], ["katalog", "Katalog Event"], ["tiket", "Tiket Saya"], ["profil", "Profil"], ["tim", "Tentang Tim"]]);
   root.innerHTML = `<div class="app"><aside class="side"><div class="brand">CAMPUS EVENT HUB</div>${nav.map(([h, t]) => `<a class="nav ${active === h ? "on" : ""}" href="#${h}">${t}</a>`).join("")}
   <div class="who">${esc(user.name)} · ${adm ? "Admin / Panitia" : "Peserta"}</div></aside><main class="main"><div class="top"><div><h2>${title}</h2><div class="mu">${sub}</div></div>
   <div class="acts">${extra}<button class="btn o s" id="out">Keluar</button></div></div>${html}</main></div>`;
@@ -132,9 +135,28 @@ window.formEvent = async id => {
     try { await api(id ? "/events/" + id : "/events", id ? "PUT" : "POST", b); admin("event"); } catch (x) { $("#m").classList.remove("hide"); msg("#m", x.message); } };
 };
 
+const TEAM = [
+  { nama: "Abdul Rosyid Umar", nim: "103042400056", peran: "", bio: "" },
+  { nama: "Farel Gusviransyah", nim: "103042400005", peran: "", bio: "" },
+  { nama: "Adrian Putra Ramadhan", nim: "103042680012", peran: "", bio: "" },
+  { nama: "Muhammad Farhan", nim: "1304221100", peran: "", bio: "" },
+];
+function teamView() {
+  const back = token ? (user.role === "admin" ? "admin/ringkasan" : "dashboard") : "login";
+  const ini = n => n.split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase();
+  root.innerHTML = `<div class="teampage"><div class="top"><div><div class="brand" style="margin:0 0 6px">CAMPUS EVENT HUB</div><h2>Tentang Tim</h2>
+  <div class="mu">Kelompok 05 · IF-48-02PJJ · PJJ Teknik Informatika, Fakultas Informatika, Universitas Telkom</div></div>
+  <a class="btn o s" style="text-decoration:none;display:inline-flex;align-items:center" href="#${back}">Kembali</a></div>
+  <div class="card" style="margin-bottom:14px"><h3>Tentang aplikasi</h3><p class="mu">Campus Event Hub adalah sistem manajemen event dan seminar kampus untuk mata kuliah CAK3EAB3 Komputasi Awan dan Terdistribusi.
+  Front-end (HTML, CSS, JavaScript) di-deploy ke Vercel (PaaS), back-end memakai Python FastAPI, dan keduanya berkomunikasi lewat HTTP.</p></div>
+  <div class="team">${TEAM.map(m => `<div class="card member"><div class="avatar">${esc(ini(m.nama))}</div><h3>${esc(m.nama)}</h3><div class="mono mu">NIM ${esc(m.nim)}</div>
+  ${m.peran ? `<div style="margin-top:8px"><span class="tag cat">${esc(m.peran)}</span></div>` : ""}${m.bio ? `<p class="mu">${esc(m.bio)}</p>` : ""}</div>`).join("")}</div></div>`;
+}
+
 /* ---------- Router ---------- */
 async function route() {
   const [p, arg] = (location.hash.slice(1) || "").split("/");
+  if (p === "tim") return teamView();
   if (!token) return p === "register" ? registerView() : loginView();
   if (["login", "register", ""].includes(p)) return go(user.role === "admin" ? "admin/ringkasan" : "dashboard");
   try {

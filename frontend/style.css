@@ -30,3 +30,6 @@ table{width:100%;border-collapse:collapse}th{font:11px "JetBrains Mono",monospac
 .detail{display:grid;grid-template-columns:1fr 330px;gap:14px}.qr{width:96px;height:96px;border:1px dashed var(--mu);display:grid;place-items:center;font:11px "JetBrains Mono",monospace;color:var(--mu);flex:none}
 @media(max-width:800px){.app{grid-template-columns:1fr}.side{flex-direction:row;overflow:auto}.who{display:none}.detail,.filters,.stats,.two{grid-template-columns:1fr}}
 @media print{body *{visibility:hidden}.printme,.printme *{visibility:visible}.printme{position:absolute;left:0;top:0;width:100%;color:#000;background:#fff}}
+.teampage{max-width:960px;margin:0 auto;padding:28px 16px}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.member{text-align:center}.avatar{width:64px;height:64px;border-radius:50%;background:var(--act);border:2px solid var(--main);color:var(--main);display:grid;place-items:center;margin:0 auto 12px;font:700 20px "JetBrains Mono",monospace}
