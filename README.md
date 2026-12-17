@@ -9,19 +9,6 @@
 <img src="https://img.shields.io/badge/komunikasi-HTTP%20REST%20%2F%20JSON-FF5A1F" alt="HTTP REST">
 </p>
 
-## Menjalankan
-
-Butuh Python 3.10 atau lebih baru.
-
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000
-```
-
-Buka <http://localhost:8000> untuk aplikasi dan <http://localhost:8000/api/docs> untuk dokumentasi API (Swagger) yang dibuat otomatis oleh FastAPI.
-Jika front-end dihosting terpisah, ubah `API_BASE` di `frontend/config.js` ke alamat penuh, misalnya `http://<IP-EC2>:8000/api`.
-
 ## Endpoint
 
 | Method | Path | Akses |
