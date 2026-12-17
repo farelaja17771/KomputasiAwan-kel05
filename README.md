@@ -9,6 +9,19 @@
 <img src="https://img.shields.io/badge/komunikasi-HTTP%20REST%20%2F%20JSON-FF5A1F" alt="HTTP REST">
 </p>
 
+
+## Menjalankan
+
+Butuh Python 3.11 atau lebih baru.
+
+```bash
+cd backend
+pip install -r requirements.txt
+# salin .env.example menjadi .env, lalu isi nilainya
+python main.py
+```
+
+
 ## Endpoint
 
 | Method | Path | Akses |

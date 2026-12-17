@@ -4,7 +4,7 @@
   "private": true,
   "description": "Front-end Campus Event Hub (HTML, CSS, JavaScript tanpa framework dan tanpa dependency runtime)",
   "scripts": {
-    "start": "npx --yes serve -l 5500 ."
+    "start": "serve -l 5500 ."
   },
   "engines": {
     "node": ">=18"
