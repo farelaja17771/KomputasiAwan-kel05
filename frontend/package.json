@@ -1,0 +1,15 @@
+{
+  "name": "campus-event-hub-frontend",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Front-end Campus Event Hub (HTML, CSS, JavaScript tanpa framework dan tanpa dependency runtime)",
+  "scripts": {
+    "start": "npx --yes serve -l 5500 ."
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "serve": "14.2.8"
+  }
+}
